@@ -79,24 +79,39 @@ function entryRow(e) {
   };
   return row;
 }
+// Which history days are open or closed. Days not listed: today open, older days closed.
+const DKEY = 'peelog-days-open';
+let dayOpen = load(DKEY, {});
+function isDayOpen(k) { return k in dayOpen ? dayOpen[k] : k === dayKey(Date.now()); }
 function renderList(el, list, withHeaders) {
   el.innerHTML = '';
   if (!list.length) { el.innerHTML = '<div class="empty">No entries yet.</div>'; return; }
-  let cur = null;
-  for (const e of list) {
-    const k = dayKey(e.time);
-    if (withHeaders && k !== cur) {
-      cur = k;
-      const all = list.filter(x => dayKey(x.time) === k);
-      const h = document.createElement('div');
-      h.className = 'day';
-      h.innerHTML = '<span></span><span></span><button type="button">Copy day</button>';
-      h.children[0].textContent = new Date(e.time).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-      h.children[1].textContent = `${fmtOz(sum(all, x => x.oz))} fl oz · ${sum(all, x => x.pee)} pee`;
-      h.children[2].onclick = () => openCopyDay(k, all.length, h.children[0].textContent);
-      el.append(h);
-    }
-    el.append(entryRow(e));
+  if (!withHeaders) { list.forEach(e => el.append(entryRow(e))); return; }
+  const days = new Map();
+  for (const e of list) { const k = dayKey(e.time); if (!days.has(k)) days.set(k, []); days.get(k).push(e); }
+  for (const [k, all] of days) {
+    const h = document.createElement('div');
+    h.className = 'day';
+    h.innerHTML = '<button type="button" class="toggle"><span class="chev">▸</span><span class="dt"></span></button><span class="sum"></span><button type="button" class="copyday">Copy day</button>';
+    const label = new Date(all[0].time).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    h.querySelector('.dt').textContent = label;
+    h.querySelector('.sum').textContent = `${fmtOz(sum(all, x => x.oz))} fl oz · ${sum(all, x => x.pee)} pee`;
+    h.querySelector('.copyday').onclick = () => openCopyDay(k, all.length, label);
+    const body = document.createElement('div');
+    body.className = 'day-body';
+    all.forEach(e => body.append(entryRow(e)));
+    const set = open => {
+      h.classList.toggle('open', open);
+      body.hidden = !open;
+      h.querySelector('.toggle').setAttribute('aria-expanded', open);
+    };
+    set(isDayOpen(k));
+    h.querySelector('.toggle').onclick = () => {
+      const open = body.hidden;
+      dayOpen[k] = open; localStorage.setItem(DKEY, JSON.stringify(dayOpen));
+      set(open);
+    };
+    el.append(h, body);
   }
 }
 function render() {

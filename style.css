@@ -61,8 +61,10 @@ input,select{max-width:100%}
 .tl .grid{stroke:var(--border)}.tl .sel{fill:var(--accent);opacity:.12}
 .tl .fl{fill:var(--accent)}.tl .pd{fill:#f59e0b}.tl .pn{fill:#6366f1}.tl .hit{fill:transparent;cursor:pointer}
 .tl-detail{margin:0;font-weight:600;min-height:1.4em}
-.day>span:first-child{flex:1;min-width:0}
-.day button{padding:3px 9px;font-size:.8rem;font-weight:600;color:var(--accent)}
+.day .toggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:4px 0;background:none;border:none;color:inherit;font:inherit;text-align:left}
+.day .chev{display:inline-block;transition:transform .15s}
+.day.open .chev{transform:rotate(90deg)}
+.day .copyday{padding:3px 9px;font-size:.8rem;font-weight:600;color:var(--accent)}
 .entry .copy{color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center;z-index:10}
 #toast.show{opacity:1;transform:translate(-50%,0)}
